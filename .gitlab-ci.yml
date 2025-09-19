@@ -1,15 +1,32 @@
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
+  - restore
   - build
   - test
   - publish
+
+# Restore NuGet packages for all projects
+restore:
+  stage: restore
+  script:
+    - dotnet restore
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - ~/.nuget/packages
+      - "**/obj"
+      - "**/bin"
+  artifacts:
+    when: always
+    paths:
+      - "**/obj"
+      - "**/bin"
 
 # Build all projects in Debug and Release
 build_debug:
   stage: build
   script:
-    - dotnet restore
     - dotnet build -c Debug --no-restore
   artifacts:
     when: always
@@ -51,4 +68,3 @@ publish:
     when: always
     paths:
       - Game.tar
-      
