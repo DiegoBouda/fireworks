@@ -1,0 +1,53 @@
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
+stages:
+  - build
+  - test
+  - publish
+
+# Build all projects in Debug and Release
+build_debug:
+  stage: build
+  script:
+    - dotnet restore
+    - dotnet build -c Debug --no-restore
+  artifacts:
+    when: always
+    paths:
+      - "**/bin/Debug/**"
+
+build_release:
+  stage: build
+  script:
+    - dotnet build -c Release --no-restore
+  artifacts:
+    when: always
+    paths:
+      - "**/bin/Release/**"
+
+# Run unit tests (Release mode)
+test:
+  stage: test
+  script:
+    - dotnet test ShapeLibraryTests/ShapeLibraryTests.csproj -c Release --no-build --logger "trx;LogFileName=test_results.trx"
+  artifacts:
+    when: always
+    reports:
+      junit: "**/TestResults/*.trx"
+    paths:
+      - "**/TestResults/*.trx"
+
+# Publish the FireworksSimulator game as tar
+publish:
+  stage: publish
+  dependencies:
+    - build_release
+  script:
+    - dotnet publish FireworksSimulator/FireworksSimulator.csproj -c Release -r win-x64 -o publish/win-x64 -p:DebugType=None -p:DebugSymbols=false --no-restore
+    - cd publish/win-x64
+    - tar -cvf ../../Game.tar .
+    - cd ../..
+  artifacts:
+    when: always
+    paths:
+      - Game.tar
