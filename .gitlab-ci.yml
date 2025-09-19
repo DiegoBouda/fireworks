@@ -1,52 +1,32 @@
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
-  - restore
   - build
   - test
   - publish
 
-# Restore NuGet packages for all projects
-restore:
-  stage: restore
+# Build all projects (restore included)
+build:
+  stage: build
   script:
     - dotnet restore
+    - dotnet build -c Debug
+    - dotnet build -c Release
+  artifacts:
+    when: always
+    paths:
+      - "**/bin/**"
+      - "**/obj/**"
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
       - ~/.nuget/packages
-      - "**/obj"
-      - "**/bin"
-  artifacts:
-    when: always
-    paths:
-      - "**/obj"
-      - "**/bin"
 
-# Build all projects in Debug and Release
-build_debug:
-  stage: build
-  script:
-    - dotnet build -c Debug --no-restore
-  artifacts:
-    when: always
-    paths:
-      - "**/bin/Debug/**"
-
-build_release:
-  stage: build
-  script:
-    - dotnet build -c Release --no-restore
-  artifacts:
-    when: always
-    paths:
-      - "**/bin/Release/**"
-
-# Run unit tests (Release mode)
+# Run tests
 test:
   stage: test
   script:
-    - dotnet test ShapeLibraryTests/ShapeLibraryTests.csproj -c Release --no-build --logger "trx;LogFileName=test_results.trx"
+    - dotnet test ShapeLibraryTests/ShapeLibraryTests.csproj -c Release --logger "trx;LogFileName=test_results.trx"
   artifacts:
     when: always
     reports:
@@ -54,13 +34,11 @@ test:
     paths:
       - "**/TestResults/*.trx"
 
-# Publish the FireworksSimulator game as tar
+# Publish FireworksSimulator
 publish:
   stage: publish
-  dependencies:
-    - build_release
   script:
-    - dotnet publish FireworksSimulator/FireworksSimulator.csproj -c Release -r win-x64 -o publish/win-x64 -p:DebugType=None -p:DebugSymbols=false --no-restore
+    - dotnet publish FireworksSimulator/FireworksSimulator.csproj -c Release -r win-x64 -o publish/win-x64 -p:DebugType=None -p:DebugSymbols=false
     - cd publish/win-x64
     - tar -cvf ../../Game.tar .
     - cd ../..
