@@ -51,3 +51,4 @@ publish:
     when: always
     paths:
       - Game.tar
+      
