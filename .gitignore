@@ -1,0 +1,45 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+*.log
+
+# VS Code settings
+.vscode/
+
+# User-specific files
+*.user
+*.suo
+*.userprefs
+
+# NuGet packages
+*.nupkg
+*.snupkg
+packages/
+*.nuget.props
+*.nuget.targets
+
+# MSBuild auto-generated files
+*.exe
+!BouncingBallGame.exe
+*.dll
+*.pdb
+*.cache
+*.ilk
+*.obj
+*.tmp
+*.dbmdl
+
+# MonoGame specific generated files
+Content/obj/
+Content/bin/
+*.mgcontent
+*.xnb
+
+# Rider/VS cache
+.idea/
+*.DotSettings.user
+
+# Mac/Linux system files
+.DS_Store
+Thumbs.db
