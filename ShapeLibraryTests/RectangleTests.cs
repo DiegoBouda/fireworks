@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
+
 using ShapeLibrary;
 using System.Drawing;
 
@@ -20,7 +21,7 @@ namespace ShapeLibrary.Tests
             float height = 40f;
             
 
-            var rectangle = new Rectangle(x, y, width, height, colour);
+            var rectangle = ShapesFactory.CreateRectangle(x, y, width, height, colour);
 
             Assert.AreEqual(x, rectangle.X);
             Assert.AreEqual(y, rectangle.Y);
@@ -37,7 +38,7 @@ namespace ShapeLibrary.Tests
             float width = 5f;
             float height = 10f;
 
-            var rectangle = new Rectangle(x, y, width, height, colour);
+            var rectangle = ShapesFactory.CreateRectangle(x, y, width, height, colour);
 
             var expectedVertices = new List<Vector>
             {
@@ -65,7 +66,7 @@ namespace ShapeLibrary.Tests
             float width = 0; 
             float height = 10;
 
-            var rectangle = new Rectangle(x, y, width, height, colour);
+            var rectangle = ShapesFactory.CreateRectangle(x, y, width, height, colour);
 
         }
 
@@ -78,7 +79,7 @@ namespace ShapeLibrary.Tests
             float width = 10;
             float height = 0; 
 
-            var rectangle = new Rectangle(x, y, width, height, colour);
+            var rectangle = ShapesFactory.CreateRectangle(x, y, width, height, colour);
 
         }
 
@@ -86,8 +87,8 @@ namespace ShapeLibrary.Tests
         public void Constructor_NegativeDimensions_ShouldThrowArgumentException()
         {
 
-            Assert.ThrowsException<ArgumentException>(() => new Rectangle(0, 0, -5, 10, colour));
-            Assert.ThrowsException<ArgumentException>(() => new Rectangle(0, 0, 5, -10, colour));
+            Assert.ThrowsException<ArgumentException>(() => ShapesFactory.CreateRectangle(0, 0, -5, 10, colour));
+            Assert.ThrowsException<ArgumentException>(() => ShapesFactory.CreateRectangle(0, 0, 5, -10, colour));
         }
     }
 }

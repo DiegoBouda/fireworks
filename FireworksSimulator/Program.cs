@@ -1,2 +1,2 @@
-﻿using var game = new FireworksSimulator.Game1();
+﻿using var game = new FireworksSimulator.FireworksSimulatorGame();
 game.Run();
