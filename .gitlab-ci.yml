@@ -26,11 +26,8 @@ build:
 test:
   stage: test
   script:
-    - dotnet clean ShapeLibraryTests/ShapeLibraryTests.csproj
-    - dotnet clean FireworksTests/FireworksTests.csproj
     - mkdir -p TestResults
-    - dotnet test ShapeLibraryTests/ShapeLibraryTests.csproj -c Release --logger "trx;LogFileName=$(pwd)/TestResults/ShapeLibraryTests.trx"
-    - dotnet test FireworksTests/FireworksTests.csproj -c Release --logger "trx;LogFileName=$(pwd)/TestResults/FireworksTests.trx"
+    - dotnet test FireworksSolution.sln -c Release --logger "trx;LogFileName=TestResults/tests.trx"
   artifacts:
     when: always
     reports:
