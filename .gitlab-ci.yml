@@ -27,7 +27,7 @@ test:
   stage: test
   script:
     - mkdir -p TestResults
-    - dotnet test FireworksSolution.sln -c Release --logger "trx;LogFileName=TestResults/tests.trx"
+    - dotnet test Fireworks.sln -c Release --logger "trx;LogFileName=TestResults/tests.trx"
   artifacts:
     when: always
     reports:
