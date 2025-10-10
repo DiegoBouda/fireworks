@@ -5,6 +5,8 @@ using DrawingLibrary.Graphics;
 using DrawingLibrary.Input;
 using ShapeLibrary;
 using System.Collections.Generic;
+using Fireworks;
+using System;
 
 namespace FireworksSimulator;
 
@@ -17,6 +19,8 @@ public class FireworksSimulatorGame : Game
     private ICustomMouse _mouse = CustomMouse.Instance;
     private IScreen _screen;
     private List<IShape> _shapes = new List<IShape>();
+    private List<IParticle> _particles = new List<IParticle>();
+    private Random _random = new Random();
 
     int _width = 50;
     int _height = 70;
@@ -55,6 +59,16 @@ public class FireworksSimulatorGame : Game
         _keyboard.Update();
         CheckMouseInput();
 
+        for (int i = _particles.Count - 1; i >= 0; i--)
+        {
+            var particle = _particles[i];
+            particle.ApplyGravity();
+            particle.Update();
+
+            if (particle.Done)
+                _particles.RemoveAt(i);
+        }
+
         base.Update(gameTime);
     }
 
@@ -65,8 +79,19 @@ public class FireworksSimulatorGame : Game
             var position = _mouse.GetScreenPosition(_screen);
             if (position.HasValue)
             {
-                var circle = ShapesFactory.CreateCircle(position.Value.X, position.Value.Y, _width / 2f, new Colour(0, 0, 255));
-                _shapes.Add(circle);
+                var particle = ParticleFactory.CreateParticle(
+                    position.Value.X,
+                    position.Value.Y,
+                    new Colour(0, 0, 255),
+                    lifespan: 100
+                );
+
+
+                float vx = (float)(_random.NextDouble() * 20 - 10); 
+                float vy = (float)(_random.NextDouble() * 20 - 10); 
+                particle.ApplyVelocity(new Vector(vx, vy));
+
+                _particles.Add(particle);
             }
         }
 
@@ -98,6 +123,11 @@ public class FireworksSimulatorGame : Game
         foreach (var shape in _shapes)
         {
             _shapesRenderer.DrawShape(shape, 2f);
+        }
+
+        foreach (var particle in _particles)
+        {
+            _shapesRenderer.DrawShape(particle.Circle, 2f);
         }
 
         _shapesRenderer.End();
