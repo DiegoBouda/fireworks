@@ -93,7 +93,6 @@ public class FireworksSimulatorGame : Game
                     lifespan: 100
                 );
 
-
                 float vx = (float)(_random.NextDouble() * 20 - 10);
                 float vy = (float)(_random.NextDouble() * 20 - 10);
                 particle.ApplyVelocity(new Vector(vx, vy));
@@ -158,13 +157,13 @@ public class FireworksSimulatorGame : Game
         }
 
         foreach (var firework in _environment.Fireworks)
-{
-        if (!firework.Exploded)
-        _shapesRenderer.DrawShape(firework.Launcher.Circle, 2f);
+        {
+            if (!firework.Exploded)
+                _shapesRenderer.DrawShape(firework.Launcher.Circle, 2f);
 
-        foreach (var particle in firework.Particles)
-        _shapesRenderer.DrawShape(particle.Circle, 2f);
-}
+            foreach (var particle in firework.Particles)
+                _shapesRenderer.DrawShape(particle.Circle, 2f);
+        }
         _renderer.Begin(true);
         _renderer.Draw(_fadeTexture, new Rectangle(0, 0, _screen.Width, _screen.Height), Color.Black * 0.1f);
         _renderer.End();
