@@ -21,6 +21,8 @@ public class FireworksSimulatorGame : Game
     private List<IShape> _shapes = new List<IShape>();
     private List<IParticle> _particles = new List<IParticle>();
     private Random _random = new Random();
+    private FireworkEnvironment _environment = new FireworkEnvironment();
+    private Texture2D _fadeTexture;
 
     int _width = 50;
     int _height = 70;
@@ -46,6 +48,9 @@ public class FireworksSimulatorGame : Game
         _screen = new Screen(1000, 1000, _graphics.GraphicsDevice);
         _renderer = new SpritesRenderer(_graphics.GraphicsDevice);
         _shapesRenderer = new ShapesRenderer(_graphics.GraphicsDevice);
+        _environment = new FireworkEnvironment();
+        _fadeTexture = new Texture2D(GraphicsDevice, 1, 1);
+        _fadeTexture.SetData(new[] { Color.White });
     }
 
     protected override void Update(GameTime gameTime)
@@ -58,6 +63,8 @@ public class FireworksSimulatorGame : Game
         _mouse.Update();
         _keyboard.Update();
         CheckMouseInput();
+        CheckKeyboardInput();
+        _environment.Update();
 
         for (int i = _particles.Count - 1; i >= 0; i--)
         {
@@ -87,8 +94,8 @@ public class FireworksSimulatorGame : Game
                 );
 
 
-                float vx = (float)(_random.NextDouble() * 20 - 10); 
-                float vy = (float)(_random.NextDouble() * 20 - 10); 
+                float vx = (float)(_random.NextDouble() * 20 - 10);
+                float vy = (float)(_random.NextDouble() * 20 - 10);
                 particle.ApplyVelocity(new Vector(vx, vy));
 
                 _particles.Add(particle);
@@ -104,7 +111,7 @@ public class FireworksSimulatorGame : Game
                 _shapes.Add(rectangle);
             }
         }
-        
+
         if (_mouse.IsMiddleButtonClicked())
         {
             var position = _mouse.GetScreenPosition(_screen);
@@ -112,6 +119,26 @@ public class FireworksSimulatorGame : Game
             {
                 _shapes.Clear();
             }
+        }
+    }
+    
+    public void CheckKeyboardInput()
+    {
+        if (_keyboard.IsKeyClicked(Keys.Space))
+        {
+            float startX = (float)_random.NextDouble() * _screen.Width;
+            float startY = _screen.Height;
+
+            var color = new Colour(
+                _random.Next(256),
+                _random.Next(256),
+                _random.Next(256)
+            );
+
+            var pattern = new ExplosionPattern();
+
+            var firework = FireworkFactory.CreateRandomFirework(_screen.Width, _screen.Height);
+            _environment.AddFirework(firework);
         }
     }
 
@@ -129,6 +156,19 @@ public class FireworksSimulatorGame : Game
         {
             _shapesRenderer.DrawShape(particle.Circle, 2f);
         }
+
+        foreach (var firework in _environment.Fireworks)
+{
+        if (!firework.Exploded)
+        _shapesRenderer.DrawShape(firework.Launcher.Circle, 2f);
+
+        foreach (var particle in firework.Particles)
+        _shapesRenderer.DrawShape(particle.Circle, 2f);
+}
+        _renderer.Begin(true);
+        _renderer.Draw(_fadeTexture, new Rectangle(0, 0, _screen.Width, _screen.Height), Color.Black * 0.1f);
+        _renderer.End();
+
 
         _shapesRenderer.End();
         _screen.UnSet();
