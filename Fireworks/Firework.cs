@@ -70,19 +70,35 @@ namespace Fireworks
         {
             Exploded = true;
 
-            int particleCount = ExplosionPattern.NumberOfParticles;
             Vector position = Launcher.Position;
             Vector launcherVelocity = Launcher.Velocity;
 
-            for (int i = 0; i < particleCount; i++)
+            if (ExplosionPattern is ShapeExplosionPattern shapePattern)
             {
-                var particle = new Particle(position.X, position.Y, Colour, _random.Next(50, 100));
+                foreach (var vec in shapePattern.GetExplosionVectors())
+                {
+                    var particle = new Particle(position.X, position.Y, Colour, _random.Next(50, 100));
 
-                float randX = ExplosionPattern.ExplosionVelocity.X + (float)(_random.NextDouble() * 2 - 1);
-                float randY = ExplosionPattern.ExplosionVelocity.Y + (float)(_random.NextDouble() * 2 - 1);
-
-                particle.ApplyVelocity(new Vector(launcherVelocity.X + randX, launcherVelocity.Y + randY));
-                Particles.Add(particle);
+                    // Use the shape explosion vector directly, combined with launcher momentum
+                    particle.ApplyVelocity(new Vector(
+                        launcherVelocity.X + vec.X, 
+                        launcherVelocity.Y + vec.Y
+                    ));
+                    Particles.Add(particle);
+                }
+            }
+            else
+            {
+                int particleCount = ExplosionPattern.NumberOfParticles;
+                Vector avgVec = ExplosionPattern.ExplosionVelocity;
+                for (int i = 0; i < particleCount; i++)
+                {
+                    var particle = new Particle(position.X, position.Y, Colour, _random.Next(50, 100));
+                    float randX = avgVec.X + (float)(_random.NextDouble() * 2 - 1);
+                    float randY = avgVec.Y + (float)(_random.NextDouble() * 2 - 1);
+                    particle.ApplyVelocity(new Vector(launcherVelocity.X + randX, launcherVelocity.Y + randY));
+                    Particles.Add(particle);
+                }
             }
         }
     }

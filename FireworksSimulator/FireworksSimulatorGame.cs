@@ -139,6 +139,53 @@ public class FireworksSimulatorGame : Game
             var firework = FireworkFactory.CreateRandomFirework(_screen.Width, _screen.Height);
             _environment.AddFirework(firework);
         }
+
+        if (_keyboard.IsKeyClicked(Keys.R))
+        {
+            float startX = (float)_random.NextDouble() * _screen.Width;
+            float startY = _screen.Height;
+
+            // Create rectangle centered at origin (0,0)
+            var rectangle = ShapesFactory.CreateRectangle(0, 0, _width, _height, new Colour(255, 0, 0));
+
+            var rectanglePattern = new ShapeExplosionPattern(rectangle);
+
+            var firework = FireworkFactory.CreateFirework(
+                _screen.Width,   
+                _screen.Height,  
+                startX,        
+                startY,         
+                new Colour(255,0,0),
+                100,            
+                rectanglePattern 
+            );
+
+            _environment.AddFirework(firework);
+        }
+
+        if (_keyboard.IsKeyClicked(Keys.C))
+        {
+            float startX = (float)_random.NextDouble() * _screen.Width;
+            float startY = _screen.Height;
+
+            // Create circle centered at origin (0,0)
+            var circle = ShapesFactory.CreateCircle(0, 0, _width / 2, new Colour(0, 0, 255));
+
+            var circlePattern = new ShapeExplosionPattern(circle);
+
+            var firework = FireworkFactory.CreateFirework(
+                _screen.Width,   
+                _screen.Height,  
+                startX,          
+                startY,          
+                new Colour(0,0,255), 
+                100,            
+                circlePattern
+            );
+
+            _environment.AddFirework(firework);
+        }
+
     }
 
     protected override void Draw(GameTime gameTime)
