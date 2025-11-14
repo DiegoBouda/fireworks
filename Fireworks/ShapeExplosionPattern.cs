@@ -48,28 +48,44 @@ namespace Fireworks
                 sumX += v.X;
                 sumY += v.Y;
             }
-            var center = new Vector(sumX / shape.Vertices.Count, sumY / shape.Vertices.Count);
+            Vector center = new(sumX / shape.Vertices.Count, sumY / shape.Vertices.Count);
 
-            foreach (var vertex in shape.Vertices)
+            int vertexCount = shape.Vertices.Count;
+            int samplesPerEdge = Math.Max(1, 200 / vertexCount);  
+            samplesPerEdge = Math.Clamp(samplesPerEdge, 2, 40);  
+
+            for (int i = 0; i < vertexCount; i++)
             {
-                Vector direction = vertex - center;
+                Vector a = shape.Vertices[i];
+                Vector b = shape.Vertices[(i + 1) % vertexCount];
 
-                float mag = Vector.VectorMagnitude(direction);
-                if (mag > 0)
-                    direction = new Vector(direction.X / mag, direction.Y / mag);
+                for (int s = 0; s < samplesPerEdge; s++)
+                {
+                    float t = s / (float)samplesPerEdge;
 
-                double magnitudeVariation = _baseMagnitude * (0.8 + 0.4 * _random.NextDouble());
-                double angleVariation = (_random.NextDouble() - 0.5) * Math.PI / 12;
+                    float x = a.X + (b.X - a.X) * t;
+                    float y = a.Y + (b.Y - a.Y) * t;
+                    Vector point = new(x, y);
 
-                double cos = Math.Cos(angleVariation);
-                double sin = Math.Sin(angleVariation);
-                float rotatedX = (float)(direction.X * cos - direction.Y * sin);
-                float rotatedY = (float)(direction.X * sin + direction.Y * cos);
+                    Vector direction = point - center;
 
-                Vector randomizedDir = new(rotatedX, rotatedY);
-                Vector explosionVec = randomizedDir * (float)magnitudeVariation;
+                    if (direction.X == 0 && direction.Y == 0)
+                        continue;
 
-                _explosionVectors.Add(explosionVec);
+                    double angleVariation = (_random.NextDouble() - 0.5) * (Math.PI / 10);
+                    double cos = Math.Cos(angleVariation);
+                    double sin = Math.Sin(angleVariation);
+
+                    float rotX = (float)(direction.X * cos - direction.Y * sin);
+                    float rotY = (float)(direction.X * sin + direction.Y * cos);
+                    Vector rotated = new(rotX, rotY);
+
+                    double magVar = _baseMagnitude * (0.7 + 0.6 * _random.NextDouble());
+
+                    Vector finalVec = rotated * (float)(magVar * 0.02f);
+
+                    _explosionVectors.Add(finalVec);
+                }
             }
         }
 

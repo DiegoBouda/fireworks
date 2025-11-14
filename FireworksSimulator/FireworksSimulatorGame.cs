@@ -145,8 +145,7 @@ public class FireworksSimulatorGame : Game
             float startX = (float)_random.NextDouble() * _screen.Width;
             float startY = _screen.Height;
 
-            // Create rectangle centered at origin (0,0)
-            var rectangle = ShapesFactory.CreateRectangle(0, 0, _width, _height, new Colour(255, 0, 0));
+            var rectangle = ShapesFactory.CreateRectangle(0, 0, 70, 50, new Colour(255, 0, 0));
 
             var rectanglePattern = new ShapeExplosionPattern(rectangle);
 
@@ -168,7 +167,6 @@ public class FireworksSimulatorGame : Game
             float startX = (float)_random.NextDouble() * _screen.Width;
             float startY = _screen.Height;
 
-            // Create circle centered at origin (0,0)
             var circle = ShapesFactory.CreateCircle(0, 0, _width / 2, new Colour(0, 0, 255));
 
             var circlePattern = new ShapeExplosionPattern(circle);
@@ -186,6 +184,82 @@ public class FireworksSimulatorGame : Game
             _environment.AddFirework(firework);
         }
 
+        if (_keyboard.IsKeyClicked(Keys.H))
+        {
+            float startX = (float)_random.NextDouble() * _screen.Width;
+            float startY = _screen.Height;
+
+            var arrow = ShapesFactory.CreateArrow(
+                0,
+                0,
+                shaftWidth: 40,
+                shaftHeight: 30,
+                headWidth: 50,
+                headHeight: 60,
+                colour: new Colour(255, 165, 0) 
+            );
+
+            var arrowPattern = new ShapeExplosionPattern(arrow);
+
+            var firework = FireworkFactory.CreateFirework(
+                _screen.Width,
+                _screen.Height,
+                startX,
+                startY,
+                new Colour(255, 165, 0),
+                100,
+                arrowPattern
+            );
+
+            _environment.AddFirework(firework);
+        }
+
+        if (_keyboard.IsKeyClicked(Keys.L))
+        {
+            int fireworkCount = 10; 
+            float screenWidth = _screen.Width;
+            float screenHeight = _screen.Height;
+
+            for (int i = 0; i < fireworkCount; i++)
+            {
+                float startX = screenWidth / 2 + (i - fireworkCount / 2) * 40;
+                float startY = screenHeight;
+
+                IShape shape = (i % 3) switch
+                {
+                    0 => ShapesFactory.CreateArrow(0, 0, 30, 20, 30, 35, new Colour(255, 165, 0)), 
+                    1 => ShapesFactory.CreateCircle(0, 0, 20, new Colour(0, 0, 100)),               
+                    2 => ShapesFactory.CreateRectangle(0, 0, 30, 15, new Colour(0, 255, 0)),       
+                    _ => ShapesFactory.CreateCircle(0, 0, 20, new Colour(255, 255, 255))
+                };
+
+                var pattern = new ShapeExplosionPattern(shape);
+
+                int lifespan = 60 + i * 30; 
+
+                var color = (i % 3) switch
+                {
+                    0 => new Colour(255, 200, 0), 
+                    1 => new Colour(0, 0, 150),  
+                    2 => new Colour(0, 200, 50),  
+                    _ => new Colour(255, 255, 255)
+                };
+
+                var firework = FireworkFactory.CreateFirework(
+                    width: (int)screenWidth,
+                    height: (int)screenHeight,
+                    x: startX,
+                    y: startY,
+                    colour: color,
+                    lifespan: lifespan,
+                    pattern
+                );
+
+                firework.Launcher.ApplyVelocity(new Vector(0, -3.0f + i * 0.1f)); 
+
+                _environment.AddFirework(firework);
+            }
+        }
     }
 
     protected override void Draw(GameTime gameTime)

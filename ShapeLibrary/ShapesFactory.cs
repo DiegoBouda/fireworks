@@ -11,4 +11,24 @@ public class ShapesFactory
     {
         return new Rectangle(x, y, width, height, colour);
     }
+
+    public static IArrow CreateArrow(
+        float x, 
+        float y, 
+        float shaftWidth, 
+        float shaftHeight, 
+        float headWidth, 
+        float headHeight, 
+        Colour colour)
+    {
+        return new Arrow(
+            x, 
+            y, 
+            shaftWidth, 
+            shaftHeight, 
+            headWidth, 
+            headHeight, 
+            colour
+        );
+    }
 }
