@@ -23,9 +23,12 @@ public class FireworksSimulatorGame : Game
     private Random _random = new Random();
     private FireworkEnvironment _environment = new FireworkEnvironment();
     private Texture2D _fadeTexture;
+    private Texture2D _cannonTexture;
+    private Vector2[] _cannonPositions = new Vector2[3];
 
     int _width = 50;
     int _height = 70;
+    private bool _showCannons = false;  
 
     public FireworksSimulatorGame()
     {
@@ -51,6 +54,18 @@ public class FireworksSimulatorGame : Game
         _environment = new FireworkEnvironment();
         _fadeTexture = new Texture2D(GraphicsDevice, 1, 1);
         _fadeTexture.SetData(new[] { Color.White });
+        _cannonTexture = Content.Load<Texture2D>("cannon"); 
+
+        int cannonCount = 3;
+        int spacing = 100; 
+        int totalWidth = cannonCount * _cannonTexture.Width + (cannonCount - 1) * spacing;
+        int startX = (_screen.Width - totalWidth) / 2;
+        int yPos = _screen.Height - _cannonTexture.Height; 
+
+        for (int i = 0; i < cannonCount; i++)
+        {
+            _cannonPositions[i] = new Vector2(startX + i * (_cannonTexture.Width + spacing), yPos);
+        }
     }
 
     protected override void Update(GameTime gameTime)
@@ -260,6 +275,24 @@ public class FireworksSimulatorGame : Game
                 _environment.AddFirework(firework);
             }
         }
+
+        if (_keyboard.IsKeyClicked(Keys.Space))
+        {
+            _showCannons = true; 
+
+            float startX = (float)_random.NextDouble() * _screen.Width;
+            float startY = _screen.Height;
+
+            var color = new Colour(
+                _random.Next(256),
+                _random.Next(256),
+                _random.Next(256)
+            );
+
+            var pattern = new ExplosionPattern();
+            var firework = FireworkFactory.CreateRandomFirework(_screen.Width, _screen.Height);
+            _environment.AddFirework(firework);
+        }
     }
 
     protected override void Draw(GameTime gameTime)
@@ -287,6 +320,21 @@ public class FireworksSimulatorGame : Game
         }
         _renderer.Begin(true);
         _renderer.Draw(_fadeTexture, new Rectangle(0, 0, _screen.Width, _screen.Height), Color.Black * 0.1f);
+
+        for (int i = 0; i < _cannonPositions.Length; i++)
+        {
+            if (_showCannons)
+            {
+                var pos = _cannonPositions[i];
+                var rect = new Rectangle(
+                    (int)pos.X,
+                    (int)pos.Y,
+                    _cannonTexture.Width,
+                    _cannonTexture.Height
+                );
+                _renderer.Draw(_cannonTexture, rect, Color.White);
+            }
+        }
         _renderer.End();
 
 
