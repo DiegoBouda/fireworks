@@ -19,7 +19,7 @@ internal class Particle : IParticle
         _lifespan = lifespan;
         Velocity = new Vector(0, 0);
         Acceleration = new Vector(0, 0);
-        Circle = ShapesFactory.CreateCircle(x, y, 2, colour);
+        Circle = ShapesFactory.CreateCircle(x, y, 5, colour);
     }
 
      /// <summary>

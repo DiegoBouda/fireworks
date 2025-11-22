@@ -31,5 +31,7 @@ namespace Fireworks
         /// reaches zero they are removed
         /// </summary>
         void Update();
+
+        void LaunchToward(float targetX, float targetY);
     }
 }

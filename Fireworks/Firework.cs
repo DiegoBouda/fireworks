@@ -14,6 +14,10 @@ namespace Fireworks
         public IParticle Launcher { get; private set; }
         public List<IParticle> Particles { get; private set; } = new();
 
+        private bool _hasTarget = false;
+        private float _targetX;
+        private float _targetY;
+
         public Firework(int width, int height, Colour colour, IExplosionPattern explosionPattern)
         {
             Width = width;
@@ -50,7 +54,7 @@ namespace Fireworks
                 Launcher.ApplyGravity();
                 Launcher.Update();
 
-                if (Launcher.Done)
+                if (Launcher.Done || (_hasTarget && HasReachedTarget()))
                     Explode();
             }
             else
@@ -79,11 +83,11 @@ namespace Fireworks
                 {
                     var particle = new Particle(position.X, position.Y, Colour, _random.Next(50, 100));
 
-                    // Use the shape explosion vector directly, combined with launcher momentum
                     particle.ApplyVelocity(new Vector(
-                        launcherVelocity.X + vec.X, 
+                        launcherVelocity.X + vec.X,
                         launcherVelocity.Y + vec.Y
                     ));
+
                     Particles.Add(particle);
                 }
             }
@@ -91,15 +95,55 @@ namespace Fireworks
             {
                 int particleCount = ExplosionPattern.NumberOfParticles;
                 Vector avgVec = ExplosionPattern.ExplosionVelocity;
+
                 for (int i = 0; i < particleCount; i++)
                 {
                     var particle = new Particle(position.X, position.Y, Colour, _random.Next(50, 100));
+
                     float randX = avgVec.X + (float)(_random.NextDouble() * 2 - 1);
                     float randY = avgVec.Y + (float)(_random.NextDouble() * 2 - 1);
-                    particle.ApplyVelocity(new Vector(launcherVelocity.X + randX, launcherVelocity.Y + randY));
+
+                    particle.ApplyVelocity(new Vector(
+                        launcherVelocity.X + randX,
+                        launcherVelocity.Y + randY
+                    ));
+
                     Particles.Add(particle);
                 }
             }
+        }
+
+        private bool HasReachedTarget()
+        {
+            Vector pos = Launcher.Position;
+
+            float dx = pos.X - _targetX;
+            float dy = pos.Y - _targetY;
+
+            return dx * dx + dy * dy < 16f;
+        }
+
+        public void LaunchToward(float targetX, float targetY)
+        {
+            _hasTarget = true;
+            _targetX = targetX;
+            _targetY = targetY;
+
+            Vector start = Launcher.Position;
+
+            float dx = targetX - start.X;
+            float dy = targetY - start.Y;
+
+            float length = MathF.Sqrt(dx * dx + dy * dy);
+            if (length < 0.001f)
+                length = 0.001f;
+
+            float speed = 4f;
+
+            float vx = dx / length * speed;
+            float vy = dy / length * speed;
+
+            Launcher.ApplyVelocity(new Vector(vx, vy));
         }
     }
 }

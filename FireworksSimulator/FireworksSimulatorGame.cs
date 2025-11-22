@@ -98,21 +98,17 @@ public class FireworksSimulatorGame : Game
     {
         if (_mouse.IsLeftButtonClicked())
         {
-            var position = _mouse.GetScreenPosition(_screen);
-            if (position.HasValue)
+            var pos = _mouse.GetScreenPosition(_screen);
+            if (pos.HasValue)
             {
-                var particle = ParticleFactory.CreateParticle(
-                    position.Value.X,
-                    position.Value.Y,
-                    new Colour(0, 0, 255),
-                    lifespan: 100
+                var firework = FireworkFactory.CreateRandomFirework(
+                    _screen.Width,
+                    _screen.Height
                 );
 
-                float vx = (float)(_random.NextDouble() * 20 - 10);
-                float vy = (float)(_random.NextDouble() * 20 - 10);
-                particle.ApplyVelocity(new Vector(vx, vy));
+                firework.LaunchToward(pos.Value.X, pos.Value.Y);
 
-                _particles.Add(particle);
+                _environment.AddFirework(firework);
             }
         }
 
@@ -276,22 +272,9 @@ public class FireworksSimulatorGame : Game
             }
         }
 
-        if (_keyboard.IsKeyClicked(Keys.Space))
+        if (_keyboard.IsKeyClicked(Keys.X))
         {
             _showCannons = true; 
-
-            float startX = (float)_random.NextDouble() * _screen.Width;
-            float startY = _screen.Height;
-
-            var color = new Colour(
-                _random.Next(256),
-                _random.Next(256),
-                _random.Next(256)
-            );
-
-            var pattern = new ExplosionPattern();
-            var firework = FireworkFactory.CreateRandomFirework(_screen.Width, _screen.Height);
-            _environment.AddFirework(firework);
         }
     }
 
