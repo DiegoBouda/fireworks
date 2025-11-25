@@ -25,10 +25,12 @@ public class FireworksSimulatorGame : Game
     private Texture2D _fadeTexture;
     private Texture2D _cannonTexture;
     private Vector2[] _cannonPositions = new Vector2[3];
+    private RenderTarget2D _renderTarget;
 
     int _width = 50;
     int _height = 70;
     private bool _showCannons = false;  
+    private float _cannonScale = 0.5f;
 
     public FireworksSimulatorGame()
     {
@@ -42,29 +44,35 @@ public class FireworksSimulatorGame : Game
     protected override void Initialize()
     {
         // TODO: Add your initialization logic here
+        _renderTarget = new RenderTarget2D(
+            GraphicsDevice, 1400, 1000, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+        _screen = new Screen(_renderTarget);
 
         base.Initialize();
     }
 
     protected override void LoadContent()
     {
-        _screen = new Screen(1000, 1000, _graphics.GraphicsDevice);
+
         _renderer = new SpritesRenderer(_graphics.GraphicsDevice);
         _shapesRenderer = new ShapesRenderer(_graphics.GraphicsDevice);
         _environment = new FireworkEnvironment();
         _fadeTexture = new Texture2D(GraphicsDevice, 1, 1);
         _fadeTexture.SetData(new[] { Color.White });
-        _cannonTexture = Content.Load<Texture2D>("cannon"); 
+        _cannonTexture = Content.Load<Texture2D>("firework"); 
 
         int cannonCount = 3;
-        int spacing = 100; 
-        int totalWidth = cannonCount * _cannonTexture.Width + (cannonCount - 1) * spacing;
-        int startX = (_screen.Width - totalWidth) / 2;
-        int yPos = _screen.Height - _cannonTexture.Height; 
+        int spacing = 50; 
+
+        int scaledWidth = (int)(_cannonTexture.Width * _cannonScale);
+        int scaledHeight = (int)(_cannonTexture.Height * _cannonScale);
+
+        int startX = (_screen.Width - scaledWidth) / 4;
+        int yPos = _screen.Height - scaledHeight; 
 
         for (int i = 0; i < cannonCount; i++)
         {
-            _cannonPositions[i] = new Vector2(startX + i * (_cannonTexture.Width + spacing), yPos);
+            _cannonPositions[i] = new Vector2(startX + i * (scaledWidth + spacing), yPos);
         }
     }
 
@@ -101,14 +109,45 @@ public class FireworksSimulatorGame : Game
             var pos = _mouse.GetScreenPosition(_screen);
             if (pos.HasValue)
             {
-                var firework = FireworkFactory.CreateRandomFirework(
-                    _screen.Width,
-                    _screen.Height
-                );
+                if (_showCannons)
+                {
+                    // Launch three fireworks from each cannon position
+                    for (int i = 0; i < _cannonPositions.Length; i++)
+                    {
+                        var cannonPos = _cannonPositions[i];
+                        
+                        float scaledWidth = _cannonTexture.Width * _cannonScale;
+                        float scaledHeight = _cannonTexture.Height * _cannonScale;
+                        
+                        float cannonCenterX = cannonPos.X + scaledWidth / 2f;
+                        float cannonCenterY = cannonPos.Y;
 
-                firework.LaunchToward(pos.Value.X, pos.Value.Y);
 
-                _environment.AddFirework(firework);
+                        var firework = FireworkFactory.CreateFirework(
+                            _screen.Width,
+                            _screen.Height,
+                            cannonCenterX,
+                            cannonCenterY,
+                            new Colour(_random.Next(256), _random.Next(256), _random.Next(256)),
+                            300, // Longer lifespan to reach target
+                            new ExplosionPattern()
+                        );
+
+                        firework.LaunchToward(pos.Value.X, pos.Value.Y);
+                        _environment.AddFirework(firework);
+                    }
+                }
+                else
+                {
+                    // Original behavior when cannons are not shown
+                    var firework = FireworkFactory.CreateRandomFirework(
+                        _screen.Width,
+                        _screen.Height
+                    );
+
+                    firework.LaunchToward(pos.Value.X, pos.Value.Y);
+                    _environment.AddFirework(firework);
+                }
             }
         }
 
@@ -136,16 +175,11 @@ public class FireworksSimulatorGame : Game
     {
         if (_keyboard.IsKeyClicked(Keys.Space))
         {
-            float startX = (float)_random.NextDouble() * _screen.Width;
-            float startY = _screen.Height;
-
             var color = new Colour(
                 _random.Next(256),
                 _random.Next(256),
                 _random.Next(256)
             );
-
-            var pattern = new ExplosionPattern();
 
             var firework = FireworkFactory.CreateRandomFirework(_screen.Width, _screen.Height);
             _environment.AddFirework(firework);
@@ -203,7 +237,7 @@ public class FireworksSimulatorGame : Game
             var arrow = ShapesFactory.CreateArrow(
                 0,
                 0,
-                shaftWidth: 40,
+                shaftWidth: 60,
                 shaftHeight: 30,
                 headWidth: 50,
                 headHeight: 60,
@@ -281,7 +315,27 @@ public class FireworksSimulatorGame : Game
     protected override void Draw(GameTime gameTime)
     {
         _screen.Set();
-        GraphicsDevice.Clear(Color.CornflowerBlue);
+        _renderer.Begin(true);
+        _renderer.Draw(_fadeTexture, new Rectangle(0, 0, _screen.Width, _screen.Height), Color.Black * 0.1f);
+
+        for (int i = 0; i < _cannonPositions.Length; i++)
+        {
+            if (_showCannons)
+            {
+                var pos = _cannonPositions[i];
+                int scaleWidth  = (int)(_cannonTexture.Width * _cannonScale);
+                int scaleHeight = (int)(_cannonTexture.Height * _cannonScale);
+
+                var rect = new Rectangle(
+                    (int)pos.X,
+                    (int)pos.Y,
+                    scaleWidth,
+                    scaleHeight
+                );
+                _renderer.Draw(_cannonTexture, rect, Color.White);
+            }
+        }
+        _renderer.End();
         _shapesRenderer.Begin();
         foreach (var shape in _shapes)
         {
@@ -301,24 +355,7 @@ public class FireworksSimulatorGame : Game
             foreach (var particle in firework.Particles)
                 _shapesRenderer.DrawShape(particle.Circle, 2f);
         }
-        _renderer.Begin(true);
-        _renderer.Draw(_fadeTexture, new Rectangle(0, 0, _screen.Width, _screen.Height), Color.Black * 0.1f);
-
-        for (int i = 0; i < _cannonPositions.Length; i++)
-        {
-            if (_showCannons)
-            {
-                var pos = _cannonPositions[i];
-                var rect = new Rectangle(
-                    (int)pos.X,
-                    (int)pos.Y,
-                    _cannonTexture.Width,
-                    _cannonTexture.Height
-                );
-                _renderer.Draw(_cannonTexture, rect, Color.White);
-            }
-        }
-        _renderer.End();
+       
 
 
         _shapesRenderer.End();

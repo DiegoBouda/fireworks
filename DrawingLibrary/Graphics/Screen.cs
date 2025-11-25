@@ -20,6 +20,14 @@ public class Screen : IScreen
         _renderTarget = new RenderTarget2D(graphicsDevice, width, height);
     }
 
+    public Screen(RenderTarget2D renderTarget)
+    {
+        Height = renderTarget.Height;
+        Width = renderTarget.Width;
+        _graphicsDevice = renderTarget.GraphicsDevice;
+        _renderTarget = renderTarget;
+    }
+
     public void Present(ISpritesRenderer spritesRenderer, bool textureFiltering = true)
     {
         if (spritesRenderer == null)

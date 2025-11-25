@@ -17,6 +17,7 @@ namespace Fireworks
         private bool _hasTarget = false;
         private float _targetX;
         private float _targetY;
+        
 
         public Firework(int width, int height, Colour colour, IExplosionPattern explosionPattern)
         {
@@ -54,7 +55,7 @@ namespace Fireworks
                 Launcher.ApplyGravity();
                 Launcher.Update();
 
-                if (Launcher.Done || (_hasTarget && HasReachedTarget()))
+                if (Launcher.Done || (_hasTarget && HasReachedTargetHeight()))
                     Explode();
             }
             else
@@ -113,14 +114,9 @@ namespace Fireworks
             }
         }
 
-        private bool HasReachedTarget()
+        private bool HasReachedTargetHeight()
         {
-            Vector pos = Launcher.Position;
-
-            float dx = pos.X - _targetX;
-            float dy = pos.Y - _targetY;
-
-            return dx * dx + dy * dy < 16f;
+            return Launcher.Position.Y <= _targetY;
         }
 
         public void LaunchToward(float targetX, float targetY)
@@ -138,7 +134,7 @@ namespace Fireworks
             if (length < 0.001f)
                 length = 0.001f;
 
-            float speed = 4f;
+            float speed = 3f;
 
             float vx = dx / length * speed;
             float vy = dy / length * speed;
