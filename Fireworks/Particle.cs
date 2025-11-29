@@ -49,7 +49,9 @@ internal class Particle : IParticle
         Velocity += Acceleration;
         Position += Velocity;
         Acceleration = new Vector(0, 0);
-        Circle = ShapesFactory.CreateCircle(Position.X, Position.Y, Circle.Radius, Colour);
+
+        // Move the circle without reallocating it.
+        Circle.SetCenter(Position.X, Position.Y);
         _lifespan--;
 
         if (_lifespan <= 0)

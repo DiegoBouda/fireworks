@@ -10,5 +10,7 @@
         /// The location of the center of the circle
         /// </summary>
         Vector Center { get; }
+
+        void SetCenter(float x, float y);
     }
 }
